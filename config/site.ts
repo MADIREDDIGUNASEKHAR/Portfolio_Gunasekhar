@@ -42,7 +42,11 @@ export const siteConfig = {
   },
 
   /** Public URL used for SEO metadata. Set NEXT_PUBLIC_SITE_URL when deploying. */
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
 
   description:
     "Guna Sekhar Madireddi — Full-Stack Engineer building scalable backend systems, real-time applications and AI-powered products with Node.js, Go, React, Kafka, Redis and PostgreSQL.",
