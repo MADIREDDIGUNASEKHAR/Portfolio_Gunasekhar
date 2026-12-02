@@ -5,6 +5,7 @@ import { Providers } from "@/components/layout/Providers";
 import { Navbar } from "@/components/navigation/Navbar";
 import { siteConfig } from "@/config/site";
 import { themeInitScript } from "@/lib/theme";
+import { versionInitScript } from "@/lib/version";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: versionInitScript }} />
       </head>
       <body>
         <a href="#main" className="skip-link">

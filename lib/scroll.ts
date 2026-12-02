@@ -10,6 +10,9 @@ export const registerLenis = (instance: Lenis | null) => {
 
 export const getLenis = () => lenisInstance;
 
+/** Window event fired when the page's section elements are replaced (e.g. the drive version mounting). */
+export const SECTIONS_CHANGED = "sections-changed";
+
 /** Smooth-scroll to a section id (or the top for "home"), falling back to native scrolling. */
 export function scrollToSection(id: string) {
   const target = id === "home" ? null : document.getElementById(id);

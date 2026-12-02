@@ -3,6 +3,7 @@ import { Contact } from "@/components/contact/Contact";
 import { Experience } from "@/components/experience/Experience";
 import { Hero } from "@/components/hero/Hero";
 import { Marquee } from "@/components/layout/Marquee";
+import { ClassicGate, DriveGate } from "@/components/layout/VersionGate";
 import { Philosophy } from "@/components/philosophy/Philosophy";
 import { Projects } from "@/components/projects/Projects";
 import { Skills } from "@/components/skills/Skills";
@@ -26,14 +27,17 @@ export default function Home() {
   return (
     <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
-      <Hero />
-      <Marquee />
-      <About />
-      <Experience />
-      <Projects />
-      <Skills />
-      <Philosophy />
-      <Contact />
+      <ClassicGate>
+        <Hero />
+        <Marquee />
+        <About />
+        <Experience />
+        <Projects />
+        <Skills />
+        <Philosophy />
+        <Contact />
+      </ClassicGate>
+      <DriveGate />
     </main>
   );
 }

@@ -138,6 +138,14 @@ html.lenis body {
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
+
+/* Site version (see lib/version.ts): hide the inactive version before hydration so it never flashes */
+html[data-version="drive"] [data-classic] {
+  display: none;
+}
+html:not([data-version="drive"]) [data-drive-loader] {
+  display: none;
+}
 .lenis.lenis-stopped {
   overflow: hidden;
 }

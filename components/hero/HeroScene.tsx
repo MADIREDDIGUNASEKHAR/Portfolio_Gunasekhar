@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
 const SystemsScene = dynamic(() => import("@/components/three/SystemsScene"), { ssr: false });
 
 /** Cheap capability check — avoids creating a throwaway GL context (costly on some GPUs/drivers). */
-function supportsWebGL() {
+export function supportsWebGL() {
   return typeof window.WebGL2RenderingContext === "function" || typeof window.WebGLRenderingContext === "function";
 }
 
 /** If the renderer fails at runtime (blocked GPU, lost context on init), fall back to the SVG. */
-class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+export class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };

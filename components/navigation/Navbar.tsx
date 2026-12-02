@@ -6,13 +6,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { mailto, navItems, type SectionId, siteConfig } from "@/config/site";
-import { getLenis, scrollToSection } from "@/lib/scroll";
+import { getLenis, scrollToSection, SECTIONS_CHANGED } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 import { GithubIcon, Monogram } from "@/components/ui/BrandIcons";
+import { useSiteVersion } from "@/lib/version";
 import { ThemeToggle } from "./ThemeToggle";
+import { VersionToggle } from "./VersionToggle";
 
 function useActiveSection(enabled: boolean) {
   const [active, setActive] = useState<SectionId | null>("home");
+  // Each site version renders its own elements with these ids, so re-observe when they're replaced.
+  const version = useSiteVersion();
+  const [sectionsRev, setSectionsRev] = useState(0);
+  useEffect(() => {
+    const bump = () => setSectionsRev((n) => n + 1);
+    window.addEventListener(SECTIONS_CHANGED, bump);
+    return () => window.removeEventListener(SECTIONS_CHANGED, bump);
+  }, []);
   useEffect(() => {
     if (!enabled) return;
     // Philosophy isn't in the nav; observing it clears the indicator while it's in view.
@@ -29,7 +39,7 @@ function useActiveSection(enabled: boolean) {
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [enabled]);
+  }, [enabled, version, sectionsRev]);
   return enabled ? active : null;
 }
 
@@ -126,6 +136,7 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-1">
+            <VersionToggle />
             <ThemeToggle />
             <a
               href={siteConfig.resume.href}
