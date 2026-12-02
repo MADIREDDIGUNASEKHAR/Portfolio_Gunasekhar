@@ -21,9 +21,11 @@ import { INTRO_VH, type Stop, stops, VH_PER_STOP } from "./stops";
 
 const CityScene = dynamic(() => import("./CityScene"), { ssr: false });
 
-/** Seconds the autopilot spends driving to a stop, then parked at it. */
-const AUTOPILOT_DRIVE = 3.2;
-const AUTOPILOT_PARK = 4.5;
+/** Seconds the autopilot spends driving to a stop, then parked at its billboard. */
+const AUTOPILOT_DRIVE = 7;
+const AUTOPILOT_PARK = 6;
+/** Even scroll pace for the autopilot — the car already eases out of and into each stop on its own. */
+const linear = (t: number) => t;
 
 /** Number of stops from stop i up to the next stop that starts a navbar section. */
 function sectionSpan(i: number) {
@@ -210,12 +212,12 @@ export default function Drive() {
   }, [scrollTopFor]);
 
   const goTo = useCallback(
-    (i: number, duration = 1.8) => {
+    (i: number, duration = 1.8, easing?: (t: number) => number) => {
       exitFree();
       const top = scrollTopFor(clamp(i, 0, LAST));
       if (!top) return;
       const lenis = getLenis();
-      if (lenis) lenis.scrollTo(top, { duration });
+      if (lenis) lenis.scrollTo(top, { duration, easing });
       else window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
     },
     [exitFree, scrollTopFor, reducedMotion],
@@ -294,7 +296,7 @@ export default function Drive() {
       const s = progress.current;
       const next = first && s > LAST - 0.3 ? 0 : Math.floor(s + 0.3) + 1;
       if (next > LAST) return setAutopilot(false);
-      goTo(next, AUTOPILOT_DRIVE);
+      goTo(next, AUTOPILOT_DRIVE, linear);
       timer = window.setTimeout(() => step(false), (AUTOPILOT_DRIVE + AUTOPILOT_PARK) * 1000);
     };
     step(true);
