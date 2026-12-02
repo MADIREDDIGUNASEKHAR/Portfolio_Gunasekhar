@@ -24,6 +24,35 @@ function Heading({ eyebrow, title, children }: { eyebrow: string; title: string;
 }
 
 export function StopPanel({ stop }: { stop: Stop }) {
+  const role = stop.experience ? experience.find((e) => e.id === stop.experience) : undefined;
+  if (role) {
+    return (
+      <>
+        <Heading eyebrow={`Experience · ${role.period}`} title={`${role.role} · ${role.company}`}>
+          {role.context}
+        </Heading>
+        <div className="mt-5 space-y-4">
+          {role.breakdown.map((g) => (
+            <div key={g.title}>
+              <p className="text-[13px] font-medium">{g.title}</p>
+              <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] text-muted marker:text-accent">
+                {g.items.map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {role.stack.map((t) => (
+            <span key={t} className={chip}>
+              {t}
+            </span>
+          ))}
+        </div>
+      </>
+    );
+  }
   switch (stop.kind) {
     case "hq":
       return (
@@ -62,24 +91,6 @@ export function StopPanel({ stop }: { stop: Stop }) {
               </span>
             ))}
           </div>
-        </>
-      );
-
-    case "depot":
-      return (
-        <>
-          <Heading eyebrow="Experience" title="Where I've worked" />
-          <ol className="mt-5 space-y-4">
-            {experience.map((e) => (
-              <li key={e.id} className="border-l-2 border-line-strong pl-4">
-                <p className="text-[15px] font-medium">
-                  {e.role} · {e.company}
-                </p>
-                <p className="font-mono text-[11px] text-accent">{e.period}</p>
-                <p className="mt-1 text-[13px] text-muted">{e.context}</p>
-              </li>
-            ))}
-          </ol>
         </>
       );
 

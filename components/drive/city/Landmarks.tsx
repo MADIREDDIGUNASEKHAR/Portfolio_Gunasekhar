@@ -68,6 +68,40 @@ function Shape({ kind, m }: { kind: LandmarkKind; m: Mats }) {
           ))}
         </>
       );
+    case "office":
+      // Corporate tower with a set-back crown
+      return (
+        <>
+          <mesh position={[0, 4.5, 0]} material={m.base}>
+            <boxGeometry args={[4.2, 9, 4.2]} />
+          </mesh>
+          <mesh position={[0, 9.9, 0]} material={m.base}>
+            <boxGeometry args={[3.2, 1.8, 3.2]} />
+          </mesh>
+          <mesh position={[0, 11.1, 0]} material={m.accent}>
+            <boxGeometry args={[3.4, 0.5, 3.4]} />
+          </mesh>
+          {[2.2, 4.4, 6.6].map((y) => (
+            <mesh key={y} position={[0, y, 0]} material={m.accent}>
+              <boxGeometry args={[4.3, 0.12, 4.3]} />
+            </mesh>
+          ))}
+        </>
+      );
+    case "studio":
+      // Low startup studio with a rising chart on the roof
+      return (
+        <>
+          <mesh position={[0, 1.4, 0]} material={m.base}>
+            <boxGeometry args={[6, 2.8, 4]} />
+          </mesh>
+          {[0.8, 1.4, 1.1, 2, 2.8].map((h, i) => (
+            <mesh key={i} position={[(i - 2) * 1.1, 2.8 + h / 2, 0]} material={m.accent}>
+              <boxGeometry args={[0.7, h, 0.7]} />
+            </mesh>
+          ))}
+        </>
+      );
     case "geofence":
       return (
         <>

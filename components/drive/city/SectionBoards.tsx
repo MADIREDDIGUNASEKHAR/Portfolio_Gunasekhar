@@ -138,51 +138,59 @@ function AboutBoard() {
   );
 }
 
-function ExperienceBoard() {
+function RoleBoard({ id }: { id: string }) {
+  const e = experience.find((x) => x.id === id);
+  if (!e) return null;
+  // Long roles (Hala) split into two columns; shorter ones read better as one column with larger text.
+  const roomy = e.breakdown.reduce((n, g) => n + g.items.length, 0) <= 6;
   return (
-    <>
-      <Title title="Production systems," accent="end to end." />
-      <div className="mt-6 grid min-h-0 flex-1 grid-cols-3 gap-4">
-        {experience.map((e) => (
-          <section key={e.id} className="flex flex-col rounded-[22px] border border-line bg-bg/40 p-5">
-            <div className="flex items-center gap-2">
-              <h4 className="text-[21px] font-medium tracking-tight">{e.company}</h4>
-              {e.current && (
-                <span className="rounded-full bg-accent px-2 py-0.5 font-mono text-[9.5px] font-medium tracking-wider text-accent-fg uppercase">
-                  Current
-                </span>
-              )}
+    <div className="grid h-full grid-cols-12 gap-8">
+      <div className="col-span-4 flex flex-col">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h3 className="text-[40px] leading-[1.05] font-medium tracking-[-0.03em]">{e.company}</h3>
+          {e.current && (
+            <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[10px] font-medium tracking-wider text-accent-fg uppercase">
+              Current role
+            </span>
+          )}
+        </div>
+        <p className="mt-2 text-[17px] text-fg/90">{e.role}</p>
+        <p className="font-mono text-[12.5px] text-muted">{e.period}</p>
+        <p className="serif-accent mt-4 text-[22px] leading-snug text-accent">{e.context}</p>
+        <dl className="mt-6 space-y-4">
+          {e.metrics.map((m) => (
+            <div key={m.label} className="flex items-baseline gap-3">
+              <dd className="w-[86px] shrink-0 text-[32px] leading-none font-medium tracking-[-0.03em] text-accent">{m.value}</dd>
+              <dt className="text-[13px] leading-snug text-muted">{m.label}</dt>
             </div>
-            <p className="mt-0.5 text-[13.5px] text-fg/90">{e.role}</p>
-            <p className="font-mono text-[11.5px] text-muted">{e.period}</p>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted">{e.context}</p>
-            <dl className="mt-4 flex gap-6">
-              {e.metrics.slice(0, 2).map((m) => (
-                <div key={m.label}>
-                  <dd className="text-[24px] leading-none font-medium tracking-[-0.03em] text-accent">{m.value}</dd>
-                  <dt className="mt-1 text-[11.5px] leading-snug text-muted">{m.label}</dt>
-                </div>
-              ))}
-            </dl>
-            <ul className="mt-4 space-y-2">
-              {e.highlights.slice(0, 2).map((h) => (
-                <li key={h} className="flex gap-2.5 text-[12.5px] leading-relaxed text-fg/85">
+          ))}
+        </dl>
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
+          {e.stack.map((t) => (
+            <span key={t} className="chip !text-[10px]">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div
+        className={`col-span-8 min-h-0 gap-5 rounded-[26px] border border-line bg-bg-sunk/70 ${roomy ? "p-8" : "columns-2 p-6"}`}
+      >
+        {e.breakdown.map((g) => (
+          <section key={g.title} className={roomy ? "mb-7" : "mb-5 break-inside-avoid"}>
+            <h4 className="eyebrow !text-[10.5px] text-accent">{g.title}</h4>
+            <ul className={roomy ? "mt-3 space-y-3" : "mt-2.5 space-y-2"}>
+              {g.items.map((it) => (
+                <li key={it} className={`flex gap-2.5 leading-relaxed text-fg/85 ${roomy ? "text-[15.5px]" : "text-[12.5px]"}`}>
                   <span aria-hidden className="mt-[8px] h-px w-2.5 shrink-0 bg-accent" />
-                  <span className="line-clamp-3">{h}</span>
+                  {it}
                 </li>
               ))}
             </ul>
-            <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
-              {e.stack.slice(0, 7).map((t) => (
-                <span key={t} className="chip !text-[10px]">
-                  {t}
-                </span>
-              ))}
-            </div>
           </section>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -280,7 +288,6 @@ function ContactBoard() {
 const BOARDS: Partial<Record<Stop["kind"], { eyebrow: string; Body: () => ReactNode }>> = {
   hq: { eyebrow: "Start", Body: StartBoard },
   about: { eyebrow: "About", Body: AboutBoard },
-  depot: { eyebrow: "Experience", Body: ExperienceBoard },
   skills: { eyebrow: "Skills", Body: SkillsBoard },
   principles: { eyebrow: "Engineering philosophy", Body: PrinciplesBoard },
   contact: { eyebrow: "Contact", Body: ContactBoard },
@@ -288,6 +295,13 @@ const BOARDS: Partial<Record<Stop["kind"], { eyebrow: string; Body: () => ReactN
 
 /** The live billboard for a non-project stop, or null if the stop has none. */
 export function SectionBoard({ stop, index }: { stop: Stop; index: number }) {
+  if (stop.experience) {
+    return (
+      <Shell index={index} eyebrow="Experience">
+        <RoleBoard id={stop.experience} />
+      </Shell>
+    );
+  }
   const board = BOARDS[stop.kind];
   if (!board) return null;
   return (

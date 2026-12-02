@@ -12,7 +12,7 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { clamp, easeInOut } from "@/lib/utils";
 import { Car, CAR_PARTS } from "./city/Car";
-import { Landmarks } from "./city/Landmarks";
+import { BOARD, Landmarks } from "./city/Landmarks";
 import { type Palette, PALETTES, type TimeOfDay } from "./city/palette";
 import { BOUNDS, OBSTACLES, World } from "./city/World";
 import type { DriveControl } from "./control";
@@ -231,15 +231,23 @@ function Rig({
     st.target.y = 1;
 
     if (ctl.mode === "rail") {
-      // 2. Parked at a stop: turn to face its billboard head-on.
+      // 2. Parked at a stop: square up to its billboard, close enough that it fills most of the screen
+      //    width (nearly all of it on phones) while still fitting the height between the HUD bars.
       const near = Math.round(railS);
       const f = easeInOut(clamp(1 - Math.abs(railS - near) * 2.5)) * (1 - st.blend);
       const board = plazas[near].billboard;
-      st.tmp.copy(board.pos).addScaledVector(board.normal, isMobile ? 19 : 14);
-      st.tmp.y = isMobile ? 6 : 5;
+      const cam = camera as THREE.PerspectiveCamera;
+      const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+      // Fractions of the screen the board (with its bezel) may take: width, and height between the HUD bars.
+      const fitWidth = BOARD.w / 2 / (tanV * cam.aspect) / (isMobile ? 0.9 : 0.66);
+      const fitHeight = (BOARD.h / 2 + 0.4) / tanV / 0.62;
+      const dist = Math.max(fitWidth, fitHeight);
+      st.tmp.copy(board.pos).addScaledVector(board.normal, dist);
+      st.tmp.y = BOARD.y;
       st.want.lerp(st.tmp, f);
       st.tmp.copy(board.pos);
-      st.tmp.y = isMobile ? 5 : 4.4;
+      // On desktop, nudge the board ~4% above centre: the navbar is shorter than the card + controls below.
+      st.tmp.y = isMobile ? BOARD.y : BOARD.y - 0.08 * dist * tanV;
       st.target.lerp(st.tmp, f);
 
       // 3. Intro: start high above the first stop and fly down as the visitor scrolls in.

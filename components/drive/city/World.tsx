@@ -203,7 +203,7 @@ function planBuildings(): Lot[] {
   }
   // Back blocks
   for (let x = -60; x <= 100; x += 9) {
-    for (let z = -180; z <= 40; z += 9) {
+    for (let z = -230; z <= 40; z += 9) {
       add(x + (rand() - 0.5) * 3, z + (rand() - 0.5) * 3, Math.floor(rand() * 4) * (Math.PI / 2), false);
     }
   }
@@ -342,7 +342,7 @@ function Clouds() {
     const out: { x: number; y: number; z: number; sx: number; sy: number; sz: number }[] = [];
     for (let c = 0; c < 9; c++) {
       const cx = -40 + rand() * 130;
-      const cz = -150 + rand() * 170;
+      const cz = -210 + rand() * 230;
       const cy = 32 + rand() * 12;
       for (let k = 0; k < 4; k++) {
         const s = 3 + rand() * 3;
@@ -390,15 +390,15 @@ export const OBSTACLES: { x: number; z: number; r: number }[] = [
 ];
 
 /** The drivable area — the extent of the city blocks. */
-export const BOUNDS = { minX: -55, maxX: 95, minZ: -175, maxZ: 35 };
+export const BOUNDS = { minX: -55, maxX: 95, minZ: -225, maxZ: 35 };
 
 /* ───────────── World ───────────── */
 
 export function World({ p }: { p: Palette }) {
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0, -55]} receiveShadow>
-        <planeGeometry args={[500, 500]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0, -90]} receiveShadow>
+        <planeGeometry args={[560, 560]} />
         <meshStandardMaterial color={p.grass} />
       </mesh>
       <Road p={p} />

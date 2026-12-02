@@ -16,6 +16,15 @@ export interface StopSummary {
 
 /** The headline content for a stop — drawn on its billboard and shown in the compact card. */
 export function summarize(stop: Stop): StopSummary {
+  const role = stop.experience ? experience.find((e) => e.id === stop.experience) : undefined;
+  if (role) {
+    return {
+      eyebrow: `Experience · ${role.period}`,
+      title: role.company,
+      text: `${role.role} — ${role.context}`,
+      chips: role.stack.slice(0, 6),
+    };
+  }
   switch (stop.kind) {
     case "hq":
       return {
@@ -31,13 +40,6 @@ export function summarize(stop: Stop): StopSummary {
         title: "What I build",
         text: siteConfig.description,
         chips: interests.slice(0, 5).map((i) => i.label),
-      };
-    case "depot":
-      return {
-        eyebrow: "Experience",
-        title: "Where I've worked",
-        text: experience.map((e) => `${e.role} · ${e.company}`).join("  /  "),
-        chips: experience.map((e) => e.company),
       };
     case "skills":
       return {
