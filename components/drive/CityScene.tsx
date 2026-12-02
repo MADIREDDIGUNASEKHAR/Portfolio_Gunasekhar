@@ -12,11 +12,12 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { clamp, easeInOut } from "@/lib/utils";
 import { Car, CAR_PARTS } from "./city/Car";
+import { People } from "./city/People";
 import { BOARD, Landmarks } from "./city/Landmarks";
 import { type Palette, PALETTES, type TimeOfDay } from "./city/palette";
 import { BOUNDS, OBSTACLES, World } from "./city/World";
 import type { DriveControl } from "./control";
-import { curve, curveLength, plazas, stopU, uAt } from "./route";
+import { curve, curveLength, INTRO_EYE, plazas, stopU, uAt } from "./route";
 
 const WHEEL_RADIUS = 0.4;
 const CAR_RADIUS = 1.2;
@@ -253,8 +254,8 @@ function Rig({
       // 3. Intro: start high above the first stop, looking out toward the horizon so the title sits
       //    over sky rather than buildings, and fly down as the visitor scrolls in.
       if (intro > 0) {
-        st.tmp.copy(pos).addScaledVector(fwd, -36);
-        st.tmp.y = 26;
+        st.tmp.copy(pos).addScaledVector(fwd, -INTRO_EYE.back);
+        st.tmp.y = INTRO_EYE.height;
         st.want.lerp(st.tmp, intro);
         st.tmp.copy(pos).addScaledVector(fwd, 80);
         st.tmp.y = 2;
@@ -358,6 +359,7 @@ export default function CityScene({
       <ambientLight intensity={p.ambient} />
       <hemisphereLight args={[p.hemiSky, p.grass, p.hemi]} />
       <World p={p} />
+      <People p={p} still={reducedMotion} />
       <Landmarks p={p} active={active} live={liveBoard} onSelect={onSelectStop} onOpen={onOpen} />
       <Rig
         progress={progress}

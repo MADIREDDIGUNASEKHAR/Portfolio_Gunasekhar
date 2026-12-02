@@ -33,7 +33,7 @@ export const stops: Stop[] = [
   { id: "about", label: "About", kind: "about", anchor: "about", side: -1, color: "#3d7bf0" },
   { id: "exp-hala", label: "Hala Mobility", kind: "depot", anchor: "experience", experience: "hala", side: 1, color: "#f26b2e" },
   { id: "exp-tcs", label: "TCS", kind: "office", experience: "tcs", side: -1, color: "#0e7490" },
-  { id: "exp-tradiohub", label: "TradioHub · Intern", kind: "studio", experience: "tradiohub", side: 1, color: "#b45309" },
+  { id: "exp-tradiohub", label: "TradioHub", kind: "studio", experience: "tradiohub", side: 1, color: "#b45309" },
   { id: "geofencing", label: "Geofencing", kind: "geofence", anchor: "projects", project: "geofencing-realtime-alert-system", side: -1, color: "#119c8b" },
   { id: "orchestrator", label: "Hotel Orchestrator", kind: "hotel", project: "hotel-offer-orchestrator", side: 1, color: "#7c4ddb" },
   { id: "resume-agent", label: "Resume Agent", kind: "agent", project: "ai-resume-tailoring-agent", side: -1, color: "#d9408f" },

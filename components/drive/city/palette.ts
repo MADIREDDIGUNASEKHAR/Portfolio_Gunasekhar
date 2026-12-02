@@ -12,9 +12,21 @@ export interface Palette {
   road: string;
   line: string;
   sidewalk: string;
-  walls: string[];
-  window: string;
-  windowLit: string;
+  /** Curtain-wall glass tints (one per tower). */
+  glass: string[];
+  /** Stone / brick tones for the classic buildings and podiums. */
+  stone: string[];
+  /** Glass mullions. */
+  frame: string;
+  /** Punched windows in stone facades (unlit). */
+  stoneWindow: string;
+  /** What the glass reflects, strongest on upper floors. */
+  skyReflect: string;
+  /** Crowns, cornices and spires. */
+  metal: string;
+  /** Night office lights: cool in glass towers, warm in stone buildings. */
+  glassLit: string;
+  stoneLit: string;
   roof: string;
   pad: string;
   landmark: string;
@@ -41,10 +53,15 @@ export const PALETTES: Record<TimeOfDay, Palette> = {
     road: "#4a4c53",
     line: "#ffffff",
     sidewalk: "#e9e3d5",
-    walls: ["#f7f1e6", "#ebdcc6", "#dde8f0", "#f3ddd0", "#e2ecdc", "#ffffff", "#efe6f2"],
-    window: "#7fa4bf",
-    windowLit: "#7fa4bf",
-    roof: "#b8b0a3",
+    glass: ["#86b4d4", "#a3c3da", "#6c9cbf", "#97c1c3", "#b0c1d3", "#78a4b6"],
+    stone: ["#e7dcc8", "#d6c1a1", "#c7a487", "#efe9df", "#b8876a", "#d9d2c4"],
+    frame: "#e4e9ed",
+    stoneWindow: "#3e505d",
+    skyReflect: "#d4e7f7",
+    metal: "#b6bec5",
+    glassLit: "#dfeaff",
+    stoneLit: "#ffd98a",
+    roof: "#9aa1a6",
     pad: "#ece6d8",
     landmark: "#ffffff",
     accent: "#6aa52a",
@@ -67,10 +84,15 @@ export const PALETTES: Record<TimeOfDay, Palette> = {
     road: "#4b434a",
     line: "#fff3e6",
     sidewalk: "#e6cdae",
-    walls: ["#f4dcc4", "#eac6a8", "#dcc7da", "#f1d2b2", "#e4d3b8", "#f8e6d4"],
-    window: "#8f86ad",
-    windowLit: "#8f86ad",
-    roof: "#a98f80",
+    glass: ["#d3a88d", "#c0a5c0", "#e2b690", "#b59ab6", "#cfb1a1"],
+    stone: ["#ecd3b8", "#dcb796", "#c99b7b", "#f0e0cc", "#b97f60"],
+    frame: "#f2dccb",
+    stoneWindow: "#4b3f4b",
+    skyReflect: "#f8c79e",
+    metal: "#d1b8a6",
+    glassLit: "#ffe7c4",
+    stoneLit: "#ffd08a",
+    roof: "#a48f86",
     pad: "#ecd5b8",
     landmark: "#fff3e6",
     accent: "#ff8a3d",
@@ -93,9 +115,14 @@ export const PALETTES: Record<TimeOfDay, Palette> = {
     road: "#24272d",
     line: "#c9cdc4",
     sidewalk: "#2c302c",
-    walls: ["#22262b", "#1d2124", "#272522", "#20252a", "#252a26"],
-    window: "#2a3038",
-    windowLit: "#ffd98a",
+    glass: ["#1b2a36", "#15222c", "#223445", "#1d2731"],
+    stone: ["#2d2925", "#34302b", "#28241f", "#2b2c2d"],
+    frame: "#39424a",
+    stoneWindow: "#12171c",
+    skyReflect: "#2a3a55",
+    metal: "#4a5157",
+    glassLit: "#dfeaff",
+    stoneLit: "#ffd98a",
     roof: "#16191b",
     pad: "#2a2f2a",
     landmark: "#3a403a",

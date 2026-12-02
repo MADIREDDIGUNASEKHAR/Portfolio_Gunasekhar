@@ -3,7 +3,9 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { mulberry32 } from "@/lib/utils";
-import { curve, curveLength, nearPlaza, plazas, ROAD_HALF, roadDist2, sideAt, stopU, WALK_OUTER } from "../route";
+import { curve, curveLength, nearIntroPath, nearPlaza, plazas, ROAD_HALF, roadDist2, sideAt, stopU, WALK_OUTER } from "../route";
+import { Buildings, type Lot } from "./Buildings";
+import { fillInstances } from "./instances";
 import type { Palette } from "./palette";
 
 /* ───────────── Helpers ───────────── */
@@ -29,26 +31,6 @@ function ribbon(inner: number, outer: number, y: number, segments = 500) {
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
-}
-
-/** Writes per-instance transforms and colours once the instanced mesh exists. */
-function fillInstances(
-  mesh: THREE.InstancedMesh | null,
-  items: { x: number; y?: number; z: number; sx: number; sy: number; sz: number; rot?: number; color?: string }[],
-) {
-  if (!mesh) return;
-  const o = new THREE.Object3D();
-  const c = new THREE.Color();
-  items.forEach((it, i) => {
-    o.position.set(it.x, it.y ?? 0, it.z);
-    o.rotation.set(0, it.rot ?? 0, 0);
-    o.scale.set(it.sx, it.sy, it.sz);
-    o.updateMatrix();
-    mesh.setMatrixAt(i, o.matrix);
-    if (it.color) mesh.setColorAt(i, c.set(it.color));
-  });
-  mesh.instanceMatrix.needsUpdate = true;
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 }
 
 /* ───────────── Road ───────────── */
@@ -126,54 +108,7 @@ function Road({ p }: { p: Palette }) {
   );
 }
 
-/* ───────────── Buildings ───────────── */
-
-const FLOOR = 1.15;
-const BUILDING_FLOORS = [3, 5, 7, 10, 14];
-
-/** A 4×4 tile of window bays. Day: wall + glass. Night: the emissive copy lights a random subset. */
-function windowTextures(p: Palette) {
-  const make = (lit: boolean) => {
-    const size = 128;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = lit ? "#000000" : "#ffffff";
-    ctx.fillRect(0, 0, size, size);
-    const rand = mulberry32(5);
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 4; col++) {
-        const on = rand() < 0.5;
-        ctx.fillStyle = lit ? (on ? p.windowLit : "#000000") : p.window;
-        ctx.fillRect(col * 32 + 7, row * 32 + 8, 18, 17);
-      }
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.anisotropy = 4;
-    return tex;
-  };
-  return { map: make(false), emissive: p.night ? make(true) : null };
-}
-
-function buildingGeometry(floors: number) {
-  const g = new THREE.BoxGeometry(1, floors * FLOOR, 1).translate(0, (floors * FLOOR) / 2, 0);
-  const uv = g.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.75, uv.getY(i) * (floors / 4));
-  return g;
-}
-
-interface Lot {
-  x: number;
-  z: number;
-  sx: number;
-  sz: number;
-  rot: number;
-  /** 0..1, picks a wall colour from the current palette. */
-  shade: number;
-  type: number;
-}
+/* ───────────── Building lots (rendered by Buildings.tsx) ───────────── */
 
 function planBuildings(): Lot[] {
   const rand = mulberry32(21);
@@ -184,10 +119,9 @@ function planBuildings(): Lot[] {
     const sz = 4 + rand() * 2.5;
     const reach = Math.max(sx, sz) / 2;
     if (roadDist2(x, z) < (WALK_OUTER + 3 + reach) ** 2) return;
-    if (nearPlaza(x, z, 1 + reach) || !free(x, z, 5.8)) return;
-    // Lower buildings along the street, taller ones behind for a skyline.
-    const type = near ? Math.floor(rand() * 4) : 2 + Math.floor(rand() * 3);
-    lots.push({ x, z, sx, sz, rot, shade: rand(), type });
+    if (nearPlaza(x, z, 1 + reach) || nearIntroPath(x, z, reach) || !free(x, z, 5.8)) return;
+    // Street lots get mid-rises and podiums; the ones behind form the skyline (see Buildings.tsx).
+    lots.push({ x, z, sx, sz, rot, street: near });
   };
 
   // Street frontage on both sides
@@ -213,41 +147,6 @@ function planBuildings(): Lot[] {
 /** Layouts are fixed (seeded), so they're planned once and shared with the free-drive collision. */
 const LOTS = planBuildings();
 const pick = (list: string[], shade: number) => list[Math.floor(shade * list.length)];
-
-function Buildings({ p }: { p: Palette }) {
-  const lots = LOTS;
-  const textures = useMemo(() => windowTextures(p), [p]);
-  const parts = useMemo(() => {
-    const wall = new THREE.MeshStandardMaterial({
-      map: textures.map,
-      emissiveMap: textures.emissive,
-      emissive: p.night ? "#ffffff" : "#000000",
-      emissiveIntensity: p.night ? 1 : 0,
-      roughness: 0.9,
-    });
-    const roof = new THREE.MeshStandardMaterial({ color: p.roof, roughness: 1 });
-    // BoxGeometry face order: +x, -x, +y (roof), -y, +z, -z
-    return { materials: [wall, wall, roof, roof, wall, wall], geometries: BUILDING_FLOORS.map(buildingGeometry) };
-  }, [p, textures]);
-
-  return (
-    <>
-      {BUILDING_FLOORS.map((_, type) => {
-        const mine = lots.filter((l) => l.type === type);
-        if (!mine.length) return null;
-        return (
-          <instancedMesh
-            key={`${type}-${p.night}`}
-            ref={(m) => fillInstances(m, mine.map((l) => ({ ...l, sy: 1, color: pick(p.walls, l.shade) })))}
-            args={[parts.geometries[type], parts.materials, mine.length]}
-            castShadow
-            receiveShadow
-          />
-        );
-      })}
-    </>
-  );
-}
 
 /* ───────────── Trees, lamps, clouds ───────────── */
 
@@ -402,7 +301,7 @@ export function World({ p }: { p: Palette }) {
         <meshStandardMaterial color={p.grass} />
       </mesh>
       <Road p={p} />
-      <Buildings p={p} />
+      <Buildings p={p} lots={LOTS} />
       <Trees p={p} />
       <Lamps p={p} />
       {p.night ? <Stars /> : <Clouds />}

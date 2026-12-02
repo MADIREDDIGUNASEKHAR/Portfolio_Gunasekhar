@@ -3,6 +3,8 @@
 import { Html, RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { motion } from "motion/react";
+import { siteConfig } from "@/config/site";
+import { experience } from "@/data/experience";
 import { getProject } from "@/data/projects";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -219,8 +221,11 @@ function signTexture(index: number, label: string, color: string) {
   ctx.fillRect(0, 0, 1024, 160);
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
-  ctx.font = `700 60px ${font}`;
   const text = `${String(index + 1).padStart(2, "0")}   ${label.toUpperCase()}`;
+  // Shrink long labels (company · role) until they fit the sign with a margin.
+  let size = 60;
+  do ctx.font = `700 ${size}px ${font}`;
+  while (ctx.measureText(text).width > 940 && --size > 30);
   ctx.textAlign = "center";
   ctx.fillText(text, 512, 84);
   const tex = new THREE.CanvasTexture(canvas);
@@ -231,9 +236,16 @@ function signTexture(index: number, label: string, color: string) {
 
 /** A gateway over the road just past each stop, in the stop's colour, naming it. Past, not before,
  *  so it never stands between the parked camera and the billboard. */
+/** Arch text: the stop's name, plus the role for experience stops (current role uses the site's title). */
+function gantryLabel(stop: (typeof stops)[number]) {
+  const role = stop.experience ? experience.find((e) => e.id === stop.experience) : undefined;
+  if (!role) return stop.label;
+  return `${stop.label} · ${role.current ? siteConfig.currentRole.title : role.role}`;
+}
+
 function Gantry({ index, p }: { index: number; p: Palette }) {
   const stop = stops[index];
-  const texture = useMemo(() => signTexture(index, stop.label, stop.color), [index, stop]);
+  const texture = useMemo(() => signTexture(index, gantryLabel(stop), stop.color), [index, stop]);
   const u = Math.min(stopU[index] + 4 / curveLength, 0.999);
   const pt = curve.getPointAt(u);
   const span = WALK_OUTER + 0.4;

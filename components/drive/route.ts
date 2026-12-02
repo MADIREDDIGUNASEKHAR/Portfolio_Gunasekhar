@@ -99,6 +99,21 @@ export function sFromPoint(x: number, z: number) {
   return i + (lo + hi) / 2;
 }
 
+/** How far behind (and the height above) the first stop the intro camera starts. */
+export const INTRO_EYE = { back: 36, height: 26 };
+const introStart = curve.getPointAt(stopU[0]);
+const introEye = introStart.clone().addScaledVector(curve.getTangentAt(stopU[0]), -INTRO_EYE.back);
+
+/** Whether (x, z) is near the intro camera's flight path down to the first stop (kept free of buildings). */
+export function nearIntroPath(x: number, z: number, pad = 0) {
+  const ax = introEye.x;
+  const az = introEye.z;
+  const dx = introStart.x - ax;
+  const dz = introStart.z - az;
+  const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
+  return (x - ax - t * dx) ** 2 + (z - az - t * dz) ** 2 < (16 + pad) ** 2;
+}
+
 /** Squared distance from (x, z) to the nearest road sample. */
 export function roadDist2(x: number, z: number) {
   let best = Infinity;
