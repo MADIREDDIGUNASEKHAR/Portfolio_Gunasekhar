@@ -250,13 +250,14 @@ function Rig({
       st.tmp.y = isMobile ? BOARD.y : BOARD.y - 0.08 * dist * tanV;
       st.target.lerp(st.tmp, f);
 
-      // 3. Intro: start high above the first stop and fly down as the visitor scrolls in.
+      // 3. Intro: start high above the first stop, looking out toward the horizon so the title sits
+      //    over sky rather than buildings, and fly down as the visitor scrolls in.
       if (intro > 0) {
         st.tmp.copy(pos).addScaledVector(fwd, -36);
-        st.tmp.y = 30;
+        st.tmp.y = 26;
         st.want.lerp(st.tmp, intro);
-        st.tmp.copy(pos).addScaledVector(fwd, 30);
-        st.tmp.y = 0;
+        st.tmp.copy(pos).addScaledVector(fwd, 80);
+        st.tmp.y = 2;
         st.target.lerp(st.tmp, intro);
       }
     }

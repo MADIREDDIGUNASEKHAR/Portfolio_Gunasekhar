@@ -442,20 +442,34 @@ export default function Drive() {
 
         {/* Intro title over the aerial shot */}
         {intro > 0 && (
-          <div
-            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center pt-[20svh] text-center text-white"
-            style={{ opacity: clamp((intro - 0.35) / 0.65), transform: `translateY(${(1 - intro) * -60}px)` }}
-          >
-            <p className="font-mono text-[11px] tracking-[0.25em] uppercase drop-shadow sm:text-[13px]">
-              {siteConfig.title} · {siteConfig.experience} · {siteConfig.location}
-            </p>
-            <h1 className="mt-3 font-serif text-[clamp(64px,13vw,190px)] leading-[0.9] drop-shadow-[0_6px_30px_rgba(0,0,0,0.25)]">
-              {/* First and middle name — the surname makes the display line too long */}
-              {siteConfig.name.split(" ").slice(0, 2).join(" ")}
-            </h1>
-            <div className="absolute bottom-24 flex flex-col items-center gap-2 text-[13px] font-medium drop-shadow">
-              <Mouse size={22} strokeWidth={1.6} />
-              Scroll to drive in
+          <div className="pointer-events-none absolute inset-0 z-10" style={{ opacity: clamp((intro - 0.35) / 0.65) }}>
+            {/* Scrim: darkens the sky behind the title so it reads at any time of day, over any buildings */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(6,8,6,0.78)_0%,rgba(6,8,6,0.5)_40%,rgba(6,8,6,0)_72%)]" />
+            <div
+              className="relative flex flex-col items-center px-4 pt-[18svh] text-center text-white"
+              style={{ transform: `translateY(${(1 - intro) * -60}px)` }}
+            >
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-4 py-1.5 text-[13px] backdrop-blur-md sm:text-[14px]">
+                <span className="size-2 rounded-full bg-[#c5f24a]" />
+                {siteConfig.currentRole.title} @ {siteConfig.currentRole.company}
+              </span>
+              <h1 className="mt-6 text-[clamp(56px,10vw,150px)] leading-[0.92] font-semibold tracking-[-0.045em] [text-shadow:0_4px_40px_rgba(0,0,0,0.45)]">
+                {/* First and middle name — the surname makes the display line too long */}
+                {siteConfig.name.split(" ").slice(0, 2).join(" ")}
+              </h1>
+              {/* Fixed lime (not the theme accent): it always sits on the dark scrim */}
+              <p className="serif-accent mt-3 text-[clamp(26px,3.4vw,48px)] text-[#d6ff63] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)]">
+                {siteConfig.title}
+              </p>
+              <p className="mt-3 font-mono text-[11px] tracking-[0.22em] text-white/75 uppercase sm:text-[12.5px]">
+                {siteConfig.experience} · {siteConfig.location}
+              </p>
+            </div>
+            <div className="absolute inset-x-0 bottom-8 flex justify-center">
+              <span className="flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-4 py-2 text-[13px] font-medium text-white backdrop-blur-md">
+                <Mouse size={16} strokeWidth={1.8} />
+                Scroll to drive in
+              </span>
             </div>
           </div>
         )}

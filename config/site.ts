@@ -12,7 +12,7 @@ export const siteConfig = {
   experience: "~3 years",
   location: "India",
   timeZone: "Asia/Kolkata",
-  currentRole: { title: "Software Developer", company: "Hala Mobility" },
+  currentRole: { title: "SDE 1", company: "Hala Mobility" },
   available: true,
 
   email: "guna281sekhar@gmail.com",
