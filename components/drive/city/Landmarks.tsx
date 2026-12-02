@@ -1,6 +1,6 @@
 "use client";
 
-import { Html } from "@react-three/drei";
+import { Html, RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { motion } from "motion/react";
 import { getProject } from "@/data/projects";
@@ -11,6 +11,7 @@ import { type LandmarkKind, stops } from "../stops";
 import type { Palette } from "./palette";
 import { posterTexture } from "./poster";
 import { BOARD_PX, ProjectBoard } from "./ProjectBoard";
+import { SectionBoard } from "./SectionBoards";
 
 interface Mats {
   base: THREE.Material;
@@ -225,10 +226,42 @@ function Gantry({ index, p }: { index: number; p: Palette }) {
 
 /* ───────────── Billboards ───────────── */
 
-/** Board face size in world units; the live card's CSS pixels are scaled to fit it exactly. */
-const FACE = { w: 9, h: 5.06 };
+/**
+ * Board face in world units, and the height of its centre. The live card's CSS pixels are scaled to fit
+ * the face exactly; the camera frames this face when parked (see CityScene).
+ */
+export const BOARD = { w: 9, h: 5.06, y: 5.4 };
+/** Corner radius matching the classic card's rounded-[34px] at 1280px wide. */
+const FACE_RADIUS = (34 / BOARD_PX.w) * BOARD.w;
 /** drei <Html transform> renders 1 CSS px as distanceFactor / 400 world units. */
-const BOARD_DISTANCE_FACTOR = (FACE.w / BOARD_PX.w) * 400;
+const BOARD_DISTANCE_FACTOR = (BOARD.w / BOARD_PX.w) * 400;
+const BEZEL = 0.22;
+const RIM = 0.09;
+/** Bottom edge of the bezel — where the posts end. */
+const BOARD_BOTTOM = BOARD.y - BOARD.h / 2 - BEZEL;
+
+/** A flat rounded rectangle with 0..1 UVs across it, for the poster face. */
+function roundedPlane(w: number, h: number, r: number) {
+  const x = -w / 2;
+  const y = -h / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(x + r, y);
+  shape.lineTo(x + w - r, y);
+  shape.quadraticCurveTo(x + w, y, x + w, y + r);
+  shape.lineTo(x + w, y + h - r);
+  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  shape.lineTo(x + r, y + h);
+  shape.quadraticCurveTo(x, y + h, x, y + h - r);
+  shape.lineTo(x, y + r);
+  shape.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ShapeGeometry(shape, 6);
+  const pos = g.attributes.position;
+  const uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - x) / w, (pos.getY(i) - y) / h);
+  return g;
+}
+
+const posterFace = roundedPlane(BOARD.w, BOARD.h, FACE_RADIUS);
 
 function Billboard({
   index,
@@ -239,7 +272,7 @@ function Billboard({
 }: {
   index: number;
   p: Palette;
-  /** Show the real classic project card on this board (only while parked at it). */
+  /** Show the live classic-style board (only while parked at it). */
   live: boolean;
   onSelect: (index: number) => void;
   onOpen: (href: string) => void;
@@ -248,7 +281,9 @@ function Billboard({
   const project = live && stop.project ? getProject(stop.project) : undefined;
   const texture = useMemo(() => posterTexture(stop, index), [stop, index]);
   const { pos, rot } = plazas[index].billboard;
-  const frame = p.night ? "#1c1f23" : "#2b2f35";
+  const metal = p.night ? "#202428" : "#2f343a";
+  const bezelW = BOARD.w + BEZEL * 2;
+  const bezelH = BOARD.h + BEZEL * 2;
   return (
     <group
       position={pos}
@@ -261,25 +296,53 @@ function Billboard({
       onPointerOver={() => (document.body.style.cursor = "pointer")}
       onPointerOut={() => (document.body.style.cursor = "")}
     >
-      {[-3, 3].map((x) => (
-        <mesh key={x} position={[x, 1.3, -0.1]}>
-          <boxGeometry args={[0.35, 2.6, 0.35]} />
-          <meshStandardMaterial color={frame} />
-        </mesh>
+      {/* Slim posts on base plates */}
+      {[-2.9, 2.9].map((x) => (
+        <group key={x} position={[x, 0, -0.18]}>
+          <mesh position={[0, BOARD_BOTTOM / 2, 0]}>
+            <cylinderGeometry args={[0.11, 0.13, BOARD_BOTTOM, 12]} />
+            <meshStandardMaterial color={metal} metalness={0.4} roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.06, 0]}>
+            <boxGeometry args={[0.7, 0.12, 0.7]} />
+            <meshStandardMaterial color={metal} />
+          </mesh>
+        </group>
       ))}
-      <mesh position={[0, 5.2, -0.1]}>
-        <boxGeometry args={[9.5, 5.5, 0.3]} />
-        <meshStandardMaterial color={frame} />
-      </mesh>
-      <mesh position={[0, 5.2, 0.06]}>
-        <planeGeometry args={[FACE.w, FACE.h]} />
-        <meshStandardMaterial map={texture} emissiveMap={texture} emissive="#ffffff" emissiveIntensity={p.night ? 0.85 : 0.12} />
-      </mesh>
-      {project && (
+
+      {/* Rim in the stop's colour, glowing at night, behind a rounded graphite bezel */}
+      <RoundedBox args={[bezelW + RIM * 2, bezelH + RIM * 2, 0.2]} radius={FACE_RADIUS + BEZEL + RIM} smoothness={4} position={[0, BOARD.y, -0.14]}>
+        <meshStandardMaterial color={stop.color} emissive={stop.color} emissiveIntensity={p.night ? 0.9 : 0.15} />
+      </RoundedBox>
+      <RoundedBox args={[bezelW, bezelH, 0.26]} radius={FACE_RADIUS + BEZEL} smoothness={4} position={[0, BOARD.y, -0.08]}>
+        <meshStandardMaterial color={metal} roughness={0.6} />
+      </RoundedBox>
+
+      {/* Lamps leaning over the top edge, lit at night */}
+      {[-2.6, 2.6].map((x) => (
+        <group key={x} position={[x, BOARD.y + bezelH / 2, 0]}>
+          <mesh position={[0, 0.25, 0.25]} rotation={[0.5, 0, 0]}>
+            <boxGeometry args={[0.08, 0.08, 0.7]} />
+            <meshStandardMaterial color={metal} />
+          </mesh>
+          <mesh position={[0, 0.38, 0.6]} rotation={[0.35, 0, 0]}>
+            <boxGeometry args={[0.7, 0.12, 0.28]} />
+            <meshStandardMaterial color="#fff3cf" emissive="#fff3cf" emissiveIntensity={p.night ? 2.2 : 0.2} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Poster face — hidden under the live board so its corners never peek out */}
+      {!live && (
+        <mesh geometry={posterFace} position={[0, BOARD.y, 0.07]}>
+          <meshStandardMaterial map={texture} emissiveMap={texture} emissive="#ffffff" emissiveIntensity={p.night ? 0.85 : 0.12} />
+        </mesh>
+      )}
+      {live && (
         // Below the HUD (z-10) but above the canvas.
-        <Html transform position={[0, 5.2, 0.08]} distanceFactor={BOARD_DISTANCE_FACTOR} zIndexRange={[5, 0]}>
+        <Html transform position={[0, BOARD.y, 0.08]} distanceFactor={BOARD_DISTANCE_FACTOR} zIndexRange={[5, 0]}>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
-            <ProjectBoard project={project} onOpen={onOpen} />
+            {project ? <ProjectBoard project={project} onOpen={onOpen} /> : <SectionBoard stop={stop} index={index} />}
           </motion.div>
         </Html>
       )}

@@ -364,8 +364,8 @@ export default function Drive() {
   const inIntro = intro > 0.2;
   const TimeIcon = TIME_ICON[time];
   const nextTime = TIMES[(TIMES.indexOf(time) + 1) % TIMES.length];
-  // Wide screens show the real classic project card on the parked billboard (it needs the lg layout).
-  const liveBoard = wide && shownAtStop && !inIntro && stop.project ? shownIndex : -1;
+  // Wide screens show the live classic-style board on the parked billboard (it needs desktop width).
+  const liveBoard = wide && shownAtStop && !inIntro ? shownIndex : -1;
   const pedal = (dir: (typeof PEDALS)[number][number]["dir"]) => ({
     onPointerDown: (e: React.PointerEvent) => {
       e.currentTarget.setPointerCapture(e.pointerId);
