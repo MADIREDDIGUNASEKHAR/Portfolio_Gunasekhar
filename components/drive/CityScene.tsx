@@ -316,6 +316,8 @@ export default function CityScene({
   onReady,
   onFreeStop,
   onSelectStop,
+  liveBoard,
+  onOpen,
 }: {
   time: TimeOfDay;
   progress: RefObject<number>;
@@ -326,6 +328,9 @@ export default function CityScene({
   onReady: () => void;
   onFreeStop: (index: number) => void;
   onSelectStop: (index: number) => void;
+  /** Billboard to show its live classic card on, or -1. */
+  liveBoard: number;
+  onOpen: (href: string) => void;
 }) {
   const p = PALETTES[time];
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
@@ -344,7 +349,7 @@ export default function CityScene({
       <ambientLight intensity={p.ambient} />
       <hemisphereLight args={[p.hemiSky, p.grass, p.hemi]} />
       <World p={p} />
-      <Landmarks p={p} active={active} onSelect={onSelectStop} />
+      <Landmarks p={p} active={active} live={liveBoard} onSelect={onSelectStop} onOpen={onOpen} />
       <Rig
         progress={progress}
         control={control}

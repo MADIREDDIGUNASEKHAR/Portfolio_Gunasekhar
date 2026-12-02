@@ -1,13 +1,27 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Moon, Mouse, Pause, Play, Sun, Sunset } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Gamepad2,
+  Moon,
+  Mouse,
+  Pause,
+  Play,
+  Sun,
+  Sunset,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SceneBoundary, supportsWebGL } from "@/components/hero/HeroScene";
 import { siteConfig } from "@/config/site";
-import { useIsMobile, useReducedMotion } from "@/hooks/useMediaQuery";
+import { useIsMobile, useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
 import { getLenis, SECTIONS_CHANGED } from "@/lib/scroll";
 import { useTheme } from "@/lib/theme";
 import { clamp, cn } from "@/lib/utils";
@@ -48,12 +62,27 @@ const DRIVE_KEYS: Record<string, "up" | "down" | "left" | "right"> = {
   arrowright: "right",
 };
 
+/** On-screen pedals for touch driving: steering on the left thumb, gas / brake on the right. */
+const PEDALS: { dir: "up" | "down" | "left" | "right"; Icon: typeof ChevronUp; label: string }[][] = [
+  [
+    { dir: "left", Icon: ChevronLeft, label: "Steer left" },
+    { dir: "right", Icon: ChevronRight, label: "Steer right" },
+  ],
+  [
+    { dir: "down", Icon: ChevronDown, label: "Brake / reverse" },
+    { dir: "up", Icon: ChevronUp, label: "Accelerate" },
+  ],
+];
+
+/** Whether an input event started on the drive HUD (buttons, pedals) rather than the scene. */
+const onHud = (e: Event) => e.target instanceof Element && !!e.target.closest("button, a, [data-drive-hud]");
+
 const vh = (n: number) => `${n * 100}vh`;
 const markerTop = (i: number) => INTRO_VH + i * VH_PER_STOP;
 
 /* ───────────── Compact stop card ───────────── */
 
-function StopCard({ stop, index }: { stop: Stop; index: number }) {
+function StopCard({ stop, index, top = false }: { stop: Stop; index: number; top?: boolean }) {
   const [open, setOpen] = useState(false);
   const s = summarize(stop);
   const primary =
@@ -66,7 +95,10 @@ function StopCard({ stop, index }: { stop: Stop; index: number }) {
       exit={{ opacity: 0, y: 20 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       aria-label={stop.label}
-      className="glass absolute bottom-20 left-1/2 w-[min(640px,calc(100%-1.5rem))] -translate-x-1/2 rounded-3xl p-3 sm:bottom-22"
+      className={cn(
+        "glass absolute left-1/2 z-10 w-[min(640px,calc(100%-1.5rem))] -translate-x-1/2 rounded-3xl p-3",
+        top ? "top-34" : "bottom-20 sm:bottom-22",
+      )}
     >
       <div className="flex items-center gap-3.5">
         <div
@@ -146,6 +178,9 @@ export default function Drive() {
   const [timeChoice, setTimeChoice] = useState<TimeOfDay | null>(null);
   const time: TimeOfDay = timeChoice ?? (theme === "dark" ? "night" : "day");
   const dragMoved = useRef(false);
+  const router = useRouter();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const touch = useMediaQuery("(pointer: coarse)");
 
   // This component loads lazily, after the navbar first looked for section ids — tell it the anchors exist now.
   useEffect(() => {
@@ -223,6 +258,15 @@ export default function Drive() {
     [exitFree, scrollTopFor, reducedMotion],
   );
 
+  /** Hand the car to the visitor (keys or touch pedals). */
+  const enterFree = useCallback(() => {
+    const ctl = control.current;
+    if (ctl.mode === "free") return;
+    ctl.mode = "free";
+    setFree(true);
+    setAutopilot(false);
+  }, []);
+
   // WASD / arrow keys take the wheel (free drive) once past the intro.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -231,17 +275,13 @@ export default function Drive() {
       const dir = DRIVE_KEYS[e.key.toLowerCase()];
       if (!dir || progress.current < -0.25) return;
       e.preventDefault(); // arrows would otherwise scroll the page
-      const ctl = control.current;
       const down = e.type === "keydown";
-      if (down && ctl.mode === "rail") {
-        ctl.mode = "free";
-        setFree(true);
-        setAutopilot(false);
-      }
-      ctl.keys[dir] = down;
+      if (down) enterFree();
+      control.current.keys[dir] = down;
     };
     // Wheel or swipe while free driving: rejoin the route where the car is, then scroll on from there.
-    const onWheel = () => exitFree();
+    // Touches on the HUD (pedals, buttons) aren't swipes.
+    const onWheel = (e: Event) => !onHud(e) && exitFree();
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKey);
     window.addEventListener("wheel", onWheel, { capture: true, passive: true });
@@ -252,7 +292,7 @@ export default function Drive() {
       window.removeEventListener("wheel", onWheel, { capture: true });
       window.removeEventListener("touchstart", onWheel, { capture: true });
     };
-  }, [exitFree]);
+  }, [exitFree, enterFree]);
 
   // Drag to look (mouse only — on touch, dragging scrolls).
   useEffect(() => {
@@ -303,13 +343,15 @@ export default function Drive() {
     const stop = () => setAutopilot(false);
     // Keys pressed on a button (e.g. the Autopilot toggle itself) are handled by that button.
     const onKey = (e: KeyboardEvent) => !(e.target as HTMLElement).closest("button") && stop();
+    // Likewise taps on the HUD — otherwise tapping Pause on a phone would stop and then re-toggle it.
+    const onTouch = (e: TouchEvent) => !onHud(e) && stop();
     window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("keydown", onKey);
     };
   }, [autopilot, goTo, exitFree]);
@@ -322,6 +364,17 @@ export default function Drive() {
   const inIntro = intro > 0.2;
   const TimeIcon = TIME_ICON[time];
   const nextTime = TIMES[(TIMES.indexOf(time) + 1) % TIMES.length];
+  // Wide screens show the real classic project card on the parked billboard (it needs the lg layout).
+  const liveBoard = wide && shownAtStop && !inIntro && stop.project ? shownIndex : -1;
+  const pedal = (dir: (typeof PEDALS)[number][number]["dir"]) => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      enterFree();
+      control.current.keys[dir] = true;
+    },
+    onPointerUp: () => void (control.current.keys[dir] = false),
+    onPointerCancel: () => void (control.current.keys[dir] = false),
+  });
 
   return (
     <div ref={track} className="relative" style={{ height: vh(markerTop(LAST) + 1) }}>
@@ -376,6 +429,8 @@ export default function Drive() {
                 if (i >= 0) setVisited((v) => (v.has(i) ? v : new Set(v).add(i)));
               }}
               onSelectStop={(i) => !dragMoved.current && goTo(i)}
+              liveBoard={liveBoard}
+              onOpen={(href) => router.push(href)}
             />
           </SceneBoundary>
         )}
@@ -388,7 +443,7 @@ export default function Drive() {
         {/* Intro title over the aerial shot */}
         {intro > 0 && (
           <div
-            className="pointer-events-none absolute inset-0 flex flex-col items-center pt-[20svh] text-center text-white"
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center pt-[20svh] text-center text-white"
             style={{ opacity: clamp((intro - 0.35) / 0.65), transform: `translateY(${(1 - intro) * -60}px)` }}
           >
             <p className="font-mono text-[11px] tracking-[0.25em] uppercase drop-shadow sm:text-[13px]">
@@ -408,7 +463,7 @@ export default function Drive() {
         {/* Time of day */}
         <div
           className={cn(
-            "absolute inset-x-0 top-20 flex justify-center px-3 transition-opacity duration-500 sm:top-22",
+            "absolute inset-x-0 top-20 z-10 flex justify-center px-3 transition-opacity duration-500 sm:top-22",
             inIntro && "pointer-events-none opacity-0",
           )}
         >
@@ -427,11 +482,13 @@ export default function Drive() {
         </div>
 
         <AnimatePresence mode="wait">
-          {shownAtStop && !inIntro && <StopCard key={stop.id} stop={stop} index={shownIndex} />}
+          {shownAtStop && !inIntro && liveBoard < 0 && (
+            <StopCard key={stop.id} stop={stop} index={shownIndex} top={free && touch} />
+          )}
         </AnimatePresence>
 
         {!shownAtStop && !inIntro && (
-          <p className="glass absolute bottom-20 left-1/2 hidden -translate-x-1/2 rounded-full px-4 py-1.5 text-[12px] whitespace-nowrap text-muted sm:block">
+          <p className="glass absolute bottom-20 left-1/2 z-10 hidden -translate-x-1/2 rounded-full px-4 py-1.5 text-[12px] whitespace-nowrap text-muted sm:block">
             {free
               ? "WASD / arrows to drive · Scroll to rejoin the route · Drag to look"
               : "Scroll or WASD / arrows to drive · Click a billboard to go there · Drag to look"}
@@ -441,7 +498,7 @@ export default function Drive() {
         {/* Controls */}
         <div
           className={cn(
-            "absolute inset-x-0 bottom-4 flex justify-center px-3 transition-opacity duration-500",
+            "absolute inset-x-0 bottom-4 z-10 flex justify-center px-3 transition-opacity duration-500",
             inIntro && "pointer-events-none opacity-0",
           )}
         >
@@ -472,6 +529,17 @@ export default function Drive() {
             >
               <ChevronRight size={18} />
             </button>
+            {touch && (
+              <button
+                type="button"
+                onClick={() => (free ? exitFree() : enterFree())}
+                aria-pressed={free}
+                aria-label={free ? "Stop driving, back to the route" : "Drive the car yourself"}
+                className={cn("grid size-10 place-items-center rounded-full", free ? "bg-fg text-bg" : "hover:bg-accent-soft")}
+              >
+                <Gamepad2 size={18} />
+              </button>
+            )}
             <span className="flex items-center gap-2.5 px-3 font-mono text-[12px] text-muted tabular-nums" aria-live="polite">
               <span className="hidden gap-1 sm:flex" aria-hidden>
                 {stops.map((s, i) => (
@@ -482,10 +550,33 @@ export default function Drive() {
                   />
                 ))}
               </span>
-              {visited.size} of {stops.length} visited
+              {visited.size}
+              <span className="hidden sm:inline"> of {stops.length} visited</span>
+              <span className="sm:hidden">/{stops.length}</span>
             </span>
           </div>
         </div>
+
+        {/* Touch pedals while driving: steer on the left, gas / brake on the right */}
+        {touch && free && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-24 z-10 flex justify-between px-4">
+            {PEDALS.map((group, g) => (
+              <div key={g} className="flex gap-3">
+                {group.map(({ dir, Icon, label }) => (
+                  <button
+                    key={dir}
+                    type="button"
+                    aria-label={label}
+                    {...pedal(dir)}
+                    className="glass pointer-events-auto grid size-16 touch-none place-items-center rounded-2xl select-none active:bg-accent-soft"
+                  >
+                    <Icon size={26} />
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {!ready && <DriveLoader />}

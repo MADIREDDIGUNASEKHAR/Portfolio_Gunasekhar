@@ -1,12 +1,16 @@
 "use client";
 
+import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import { motion } from "motion/react";
+import { getProject } from "@/data/projects";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { curve, curveLength, headingAt, PLAZA_RADIUS, plazas, stopU, WALK_OUTER } from "../route";
 import { type LandmarkKind, stops } from "../stops";
 import type { Palette } from "./palette";
 import { posterTexture } from "./poster";
+import { BOARD_PX, ProjectBoard } from "./ProjectBoard";
 
 interface Mats {
   base: THREE.Material;
@@ -221,8 +225,27 @@ function Gantry({ index, p }: { index: number; p: Palette }) {
 
 /* ───────────── Billboards ───────────── */
 
-function Billboard({ index, p, onSelect }: { index: number; p: Palette; onSelect: (index: number) => void }) {
+/** Board face size in world units; the live card's CSS pixels are scaled to fit it exactly. */
+const FACE = { w: 9, h: 5.06 };
+/** drei <Html transform> renders 1 CSS px as distanceFactor / 400 world units. */
+const BOARD_DISTANCE_FACTOR = (FACE.w / BOARD_PX.w) * 400;
+
+function Billboard({
+  index,
+  p,
+  live,
+  onSelect,
+  onOpen,
+}: {
+  index: number;
+  p: Palette;
+  /** Show the real classic project card on this board (only while parked at it). */
+  live: boolean;
+  onSelect: (index: number) => void;
+  onOpen: (href: string) => void;
+}) {
   const stop = stops[index];
+  const project = live && stop.project ? getProject(stop.project) : undefined;
   const texture = useMemo(() => posterTexture(stop, index), [stop, index]);
   const { pos, rot } = plazas[index].billboard;
   const frame = p.night ? "#1c1f23" : "#2b2f35";
@@ -249,14 +272,35 @@ function Billboard({ index, p, onSelect }: { index: number; p: Palette; onSelect
         <meshStandardMaterial color={frame} />
       </mesh>
       <mesh position={[0, 5.2, 0.06]}>
-        <planeGeometry args={[9, 5.06]} />
+        <planeGeometry args={[FACE.w, FACE.h]} />
         <meshStandardMaterial map={texture} emissiveMap={texture} emissive="#ffffff" emissiveIntensity={p.night ? 0.85 : 0.12} />
       </mesh>
+      {project && (
+        // Below the HUD (z-10) but above the canvas.
+        <Html transform position={[0, 5.2, 0.08]} distanceFactor={BOARD_DISTANCE_FACTOR} zIndexRange={[5, 0]}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
+            <ProjectBoard project={project} onOpen={onOpen} />
+          </motion.div>
+        </Html>
+      )}
     </group>
   );
 }
 
-export function Landmarks({ p, active, onSelect }: { p: Palette; active: number; onSelect: (index: number) => void }) {
+export function Landmarks({
+  p,
+  active,
+  live,
+  onSelect,
+  onOpen,
+}: {
+  p: Palette;
+  active: number;
+  /** Index of the billboard showing its live card, or -1. */
+  live: number;
+  onSelect: (index: number) => void;
+  onOpen: (href: string) => void;
+}) {
   const mats = useMemo(() => {
     const base = new THREE.MeshStandardMaterial({ color: p.landmark, roughness: 0.7, flatShading: true });
     return stops.map<Mats>((stop) => ({
@@ -284,7 +328,7 @@ export function Landmarks({ p, active, onSelect }: { p: Palette; active: number;
             <group position={landmark.pos} rotation={[0, landmark.facing, 0]} scale={1.25} ref={shadowed}>
               <Shape kind={stop.kind} m={mats[i]} />
             </group>
-            <Billboard index={i} p={p} onSelect={onSelect} />
+            <Billboard index={i} p={p} live={live === i} onSelect={onSelect} onOpen={onOpen} />
             {i > 0 && <Gantry index={i} p={p} />}
           </group>
         );

@@ -183,9 +183,13 @@ export function GeofenceVisual({ className, large = false, fill = false }: { cla
     let last = performance.now();
     let pending: GeoEvent[] = [];
 
+    // Layout size, not getBoundingClientRect(): that one includes CSS transforms (the tilt card,
+    // or the 3D billboard in drive mode) and would mismatch the canvas's real size.
+    const layoutSize = () => ({ width: canvas!.clientWidth, height: canvas!.clientHeight });
+
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio, 2);
-      const r = canvas.getBoundingClientRect();
+      const r = layoutSize();
       canvas.width = Math.max(1, Math.round(r.width * dpr));
       canvas.height = Math.max(1, Math.round(r.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -198,7 +202,7 @@ export function GeofenceVisual({ className, large = false, fill = false }: { cla
     ro.observe(canvas);
 
     function draw() {
-      const r = canvas!.getBoundingClientRect();
+      const r = layoutSize();
       const s = Math.min(r.width / W, r.height / H);
       const ox = (r.width - W * s) / 2;
       const oy = (r.height - H * s) / 2;
