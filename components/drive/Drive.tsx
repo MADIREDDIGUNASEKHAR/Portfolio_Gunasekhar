@@ -13,6 +13,8 @@ import {
   Play,
   Sun,
   Sunset,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -28,6 +30,7 @@ import { clamp, cn } from "@/lib/utils";
 import { PALETTES, TIME_LABEL, type TimeOfDay, TIMES } from "./city/palette";
 import { summarize } from "./content";
 import { createControl } from "./control";
+import { DriveSound } from "./sound";
 import { DriveLoader } from "./DriveLoader";
 import { LAST, sFromPoint } from "./route";
 import { StopPanel } from "./StopPanel";
@@ -51,6 +54,16 @@ function sectionSpan(i: number) {
 const TIME_ICON = { day: Sun, golden: Sunset, night: Moon } as const;
 
 /** Keys that drive the car in free mode. */
+/** Remembers whether the visitor turned drive sound on (off by default). */
+const SOUND_KEY = "drive-sound";
+const readSoundPref = () => {
+  try {
+    return localStorage.getItem(SOUND_KEY) === "on";
+  } catch {
+    return false;
+  }
+};
+
 const DRIVE_KEYS: Record<string, "up" | "down" | "left" | "right"> = {
   w: "up",
   arrowup: "up",
@@ -170,6 +183,9 @@ export default function Drive() {
   const [webgl, setWebgl] = useState(() => supportsWebGL());
   const [ready, setReady] = useState(!webgl);
   const [autopilot, setAutopilot] = useState(false);
+  /** Drive sound: off by default; the choice is remembered. Audio itself starts on a user gesture. */
+  const sound = useRef<DriveSound | null>(null);
+  const [soundOn, setSoundOn] = useState(readSoundPref);
   /** Shared with the scene: free-drive mode, held keys, drag-to-look, car position. */
   const control = useRef(createControl());
   const [free, setFree] = useState(false);
@@ -359,11 +375,61 @@ export default function Drive() {
   // In free drive, the card follows the stop the car has pulled up to.
   const shownIndex = free ? (freeStop >= 0 ? freeStop : active) : active;
   const shownAtStop = free ? freeStop >= 0 : atStop;
+
+  // Sound: feed the car's speed every frame; pause with the tab; tear down when leaving drive mode.
+  useEffect(() => {
+    const s = (sound.current ??= new DriveSound());
+    let raf = 0;
+    const tick = () => {
+      s.update(control.current.speed);
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    const onVisibility = () => s.setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
+      s.dispose();
+      sound.current = null;
+    };
+  }, []);
+
+  // A returning visitor who left sound on hears it from their first click / key / tap (browsers need a gesture).
+  useEffect(() => {
+    if (!soundOn) return;
+    const begin = () => sound.current?.start();
+    const opts = { once: true, capture: true } as const;
+    window.addEventListener("pointerdown", begin, opts);
+    window.addEventListener("keydown", begin, opts);
+    return () => {
+      window.removeEventListener("pointerdown", begin, opts);
+      window.removeEventListener("keydown", begin, opts);
+    };
+  }, [soundOn]);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    if (next) sound.current?.start();
+    else sound.current?.mute();
+    setSoundOn(next);
+    try {
+      localStorage.setItem(SOUND_KEY, next ? "on" : "off");
+    } catch {
+      /* storage unavailable — the choice still applies for this visit */
+    }
+  };
   const stop = stops[shownIndex];
   const sky = PALETTES[time];
   const inIntro = intro > 0.2;
   const TimeIcon = TIME_ICON[time];
   const nextTime = TIMES[(TIMES.indexOf(time) + 1) % TIMES.length];
+
+  // Chime when the car pulls up at a billboard (route or free drive), not during the intro.
+  const arrivedAt = shownAtStop && !inIntro ? shownIndex : -1;
+  useEffect(() => {
+    if (arrivedAt >= 0) sound.current?.chime();
+  }, [arrivedAt]);
   // Wide screens show the live classic-style board on the parked billboard (it needs desktop width).
   const liveBoard = wide && shownAtStop && !inIntro ? shownIndex : -1;
   const pedal = (dir: (typeof PEDALS)[number][number]["dir"]) => ({
@@ -542,6 +608,16 @@ export default function Drive() {
               className="grid size-10 place-items-center rounded-full hover:bg-accent-soft disabled:opacity-40"
             >
               <ChevronRight size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? "Mute sound" : "Turn sound on"}
+              title={soundOn ? "Mute sound" : "Turn sound on"}
+              className="grid size-10 place-items-center rounded-full hover:bg-accent-soft"
+            >
+              {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} className="text-muted" />}
             </button>
             {touch && (
               <button

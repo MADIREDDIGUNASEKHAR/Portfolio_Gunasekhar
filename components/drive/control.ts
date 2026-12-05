@@ -7,6 +7,8 @@ export interface DriveControl {
   look: { yaw: number; pitch: number; dragging: boolean };
   /** Car position on the ground, written by the scene every frame. */
   car: { x: number; z: number };
+  /** Car speed, 0 (parked) to 1 (cruising), written by the scene every frame — drives the engine sound. */
+  speed: number;
 }
 
 export const createControl = (): DriveControl => ({
@@ -14,4 +16,5 @@ export const createControl = (): DriveControl => ({
   keys: { up: false, down: false, left: false, right: false },
   look: { yaw: 0, pitch: 0, dragging: false },
   car: { x: 0, z: 0 },
+  speed: 0,
 });

@@ -210,6 +210,7 @@ function Rig({
     const speed = clamp(Math.abs(moved) / Math.max(dt, 1e-3) / 18);
     root.position.copy(pos);
     root.rotation.set(0, heading, 0);
+    ctl.speed = speed;
     ctl.car.x = pos.x;
     ctl.car.z = pos.z;
     // Positive steer turns toward the car's +X, so the body rolls the other way (positive Z tilts the roof to −X).
