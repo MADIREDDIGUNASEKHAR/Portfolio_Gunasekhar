@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guna Sekhar Madireddi — Resume</title>
+    <!--
+      Source for public/resume/Guna_Sekhar_Madireddi_Resume.pdf.
+      Edit this file, then run `npm run resume` to print it to the PDF (no browser header/footer).
+    -->
+    <style>
+      /*
+        Static (one-weight) Geist files, kept locally. Not Google's variable font: Chrome prints variable
+        fonts as Type3 glyph drawings, which résumé parsers read poorly. These embed as real TrueType text.
+      */
+      @font-face { font-family: "Geist"; font-weight: 400; src: url(fonts/Geist-400.woff) format("woff"); }
+      @font-face { font-family: "Geist"; font-weight: 600; src: url(fonts/Geist-600.woff) format("woff"); }
+      @font-face { font-family: "Geist"; font-weight: 700; src: url(fonts/Geist-700.woff) format("woff"); }
+      @font-face { font-family: "Geist Mono"; font-weight: 400; src: url(fonts/GeistMono-400.woff) format("woff"); }
+      @font-face { font-family: "Geist Mono"; font-weight: 600; src: url(fonts/GeistMono-600.woff) format("woff"); }
+
+      @page {
+        size: A4;
+        margin: 13mm 13mm 12mm;
+      }
+      :root {
+        --ink: #000;
+        --muted: #46526c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Geist", system-ui, sans-serif;
+        font-size: 9.3pt;
+        line-height: 1.42;
+        color: var(--ink);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 0.5pt;
+        text-underline-offset: 1.5pt;
+        text-decoration-color: #9aa3b5;
+      }
+      .mono {
+        font-family: "Geist Mono", ui-monospace, monospace;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Header */
+      h1 {
+        margin: 0;
+        font-size: 19pt;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      .role {
+        margin-top: 2pt;
+        font-size: 10.5pt;
+        color: var(--muted);
+      }
+      .contact {
+        margin-top: 6pt;
+        font-size: 9pt;
+      }
+      .sep {
+        color: var(--muted);
+        margin: 0 5pt;
+      }
+
+      /* Sections */
+      section {
+        margin-top: 10pt;
+      }
+      h2 {
+        margin: 0 0 7pt;
+        padding-bottom: 3pt;
+        border-bottom: 1pt solid #000;
+        font-family: "Geist Mono", ui-monospace, monospace;
+        font-size: 8pt;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+      }
+      .entry {
+        break-inside: avoid;
+      }
+      .entry + .entry {
+        margin-top: 8pt;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12pt;
+      }
+      .title {
+        font-size: 10pt;
+        font-weight: 700;
+      }
+      .title .sub {
+        font-weight: 600;
+      }
+      .title .dot {
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .when,
+      .link {
+        font-family: "Geist Mono", ui-monospace, monospace;
+        font-size: 8.5pt;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .context {
+        margin-top: 1pt;
+        font-size: 9pt;
+        color: var(--muted);
+      }
+      ul {
+        margin: 3pt 0 0;
+        padding: 0 0 0 11pt;
+        list-style: none;
+      }
+      li {
+        position: relative;
+        margin-top: 1.5pt;
+      }
+      li::before {
+        content: "";
+        position: absolute;
+        left: -9pt;
+        top: 4.6pt;
+        border-left: 3.6pt solid var(--muted);
+        border-top: 2.2pt solid transparent;
+        border-bottom: 2.2pt solid transparent;
+      }
+
+      /* Two-column tables (skills, contact) */
+      dl {
+        display: grid;
+        grid-template-columns: 97pt 1fr;
+        row-gap: 3.5pt;
+        margin: 0;
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin: 0;
+      }
+
+      .page-break {
+        break-before: page;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Guna Sekhar Madireddi</h1>
+      <div class="role">Full-Stack Engineer</div>
+      <div class="contact">
+        <a href="mailto:guna281sekhar@gmail.com">guna281sekhar@gmail.com</a><span class="sep">·</span
+        ><a href="tel:+919542560328">+91 95425 60328</a><span class="sep">·</span
+        ><a href="https://github.com/MADIREDDIGUNASEKHAR">GitHub</a><span class="sep">·</span
+        ><a href="https://www.linkedin.com/in/gunasekhar-madireddi-1743401b4/">LinkedIn</a><span class="sep">·</span
+        ><a href="https://gunasekhar-portfolio-iota.vercel.app/">Portfolio</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>SUMMARY</h2>
+      <p style="margin: 0">
+        Full-stack engineer with about 3 years building production web applications in Node.js, Express, MongoDB and React.
+        Recent work covers payments, insurance and KYC integrations on a microservice EV-rental platform, with Redis caching
+        and AWS (EC2, S3). Comfortable owning features from API design to admin UI.
+      </p>
+    </section>
+
+    <section>
+      <h2>EXPERIENCE</h2>
+
+      <div class="entry">
+        <div class="row">
+          <div class="title">Hala Mobility <span class="dot">·</span> <span class="sub">Software Developer</span></div>
+          <div class="when">Jul 2026 – Present</div>
+        </div>
+        <div class="context">EV rental and fleet platform: 10+ Node.js microservices and a React admin console.</div>
+        <ul>
+          <li>Shipped features across 10+ Node.js microservices (rider, vehicle, payments, hub, coupon and admin), owning each feature end-to-end from design through development, AWS deployment (EC2, S3, Docker) and maintenance.</li>
+          <li>Built secure, scalable REST APIs (Node.js / Express) powering the rider mobile app on a Kafka-backed microservice platform, with JWT role-based access, Joi validation and Redis caching.</li>
+          <li>Developed responsive React frontends (Redux Toolkit, Material UI) for internal business dashboards and operational tools used across teams to manage the fleet and last-mile operations.</li>
+          <li>Optimized slow admin endpoints with MongoDB indexes, aggregation pipeline rewrites and Redis caching.</li>
+          <li>Owned a third-party insurance integration end-to-end across the rental lifecycle: activation, extension and deactivation of cover, rider-pays vs business-pays billing, and retry with backoff and reconciliation.</li>
+          <li>Root-caused and fixed production billing bugs, including insurance double-charging, paid rent not extending expiry, and refunds issued at list price instead of the amount paid.</li>
+          <li>Built a multi-stage refund approval workflow for wallet and security-deposit refunds, with payout tracking and a consistent credit ledger.</li>
+          <li>Cut Google Maps API cost and map load time by caching route-duration lookups in Redis, limiting ETA calculation to the nearest candidates and reducing polling.</li>
+          <li>Built a rider referral program across 4 services with plan-based and streak-tier rewards, cash or rent-extension payouts, and an admin configuration UI.</li>
+          <li>Built KYC flows (DigiLocker, offline Aadhaar QR, PAN verification) and a geofenced vehicle-return gate with a per-hub configurable radius and manual override dashboard.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="row">
+          <div class="title">Tata Consultancy Services <span class="dot">·</span> <span class="sub">Software Developer</span></div>
+          <div class="when">Apr 2024 – Jul 2026</div>
+        </div>
+        <ul>
+          <li>Built production-grade full-stack MERN modules for equipment charge management and payment workflows, improving charge-processing speed by 30% through optimized API flows and React UI.</li>
+          <li>Designed React components for adding, selecting, updating and validating customer charge items; reduced manual errors by 40% with robust form validation and clean UX.</li>
+          <li>Developed Node.js / Express backend APIs to handle billing logic, process charge data and manage customer transactions securely across multiple provisioning workflows.</li>
+          <li>Integrated an external billing platform to auto-generate invoices per billing cycle, ensuring accurate end-to-end invoice creation.</li>
+          <li>Investigated and fixed production bugs, optimized API payloads and improved UI responsiveness, increasing system stability and reducing incident turnaround.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="row">
+          <div class="title">
+            TradioHub <span class="muted" style="font-weight: 400">(AI-Powered Trading Journal &amp; Analytics)</span>
+            <span class="dot">·</span> <span class="sub">Full-Stack Intern</span>
+          </div>
+          <div class="when">Sep 2023 – Mar 2024</div>
+        </div>
+        <ul>
+          <li>Architected and delivered a full-stack trading journal and analytics platform end-to-end (React, Next.js, Node.js, SQL, Firebase, AWS), improving user workflow efficiency by 35%.</li>
+          <li>Built dynamic dashboards with Next.js SSR/SSG, cutting page load times by 25% and improving responsiveness across devices.</li>
+          <li>Designed normalized SQL schemas for trades, PnL metrics, strategy tags and journaling data, supporting efficient analytics at scale.</li>
+          <li>Integrated broker REST APIs to auto-import trade history, eliminating 90% of manual data entry, and implemented a secure subscription and payment system.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="page-break">
+      <h2>PROJECTS</h2>
+
+      <div class="entry">
+        <div class="row">
+          <div class="title">Geofencing &amp; Real-Time Alert System</div>
+          <a class="link" href="https://github.com/MADIREDDIGUNASEKHAR/geofencing-realtime-alert-system">GitHub</a>
+        </div>
+        <div class="context">Go · PostgreSQL + PostGIS · WebSockets · React · TypeScript · Leaflet · Docker Compose</div>
+        <ul>
+          <li>Built a full-stack vehicle-tracking platform where operators draw polygonal geofences on a map and receive live alerts when a vehicle enters or exits a zone, with a filterable history of every event.</li>
+          <li>Implemented entry/exit detection in Go by running PostGIS point-in-polygon queries (ST_Covers on a GIST-indexed geography column) on each location update and diffing against the previous zone state.</li>
+          <li>Pushed alerts to the React dashboard through a WebSocket hub with reconnect handling, and protected the location endpoint with per-IP token-bucket rate limiting and optional API-key auth.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="row">
+          <div class="title">Hotel Offer Orchestrator</div>
+          <a class="link" href="https://github.com/MADIREDDIGUNASEKHAR/hotel-offer-orchestrator">GitHub</a>
+        </div>
+        <div class="context">Node.js · TypeScript · Express · Temporal · Redis · Docker Compose</div>
+        <ul>
+          <li>Built a hotel-search API that queries multiple suppliers in parallel through a Temporal workflow, deduplicates hotels by name and returns the best-priced offer for each.</li>
+          <li>Stored results in Redis sorted sets scored by price, running the replace and price-range query in a single MULTI/EXEC transaction so concurrent searches stay consistent.</li>
+          <li>Designed for partial failure: retryable vs non-retryable supplier errors, per-call timeouts, partial results when one supplier is down, and dependency health checks, covered by a Vitest suite.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="row">
+          <div class="title">AI Resume Tailoring Agent</div>
+          <a class="link" href="https://github.com/MADIREDDIGUNASEKHAR/ai-resume-tailoring-agent">GitHub</a>
+        </div>
+        <div class="context">Python · Groq (Llama 3-70B) · DOCX · Gmail SMTP · Excel/JSON</div>
+        <ul>
+          <li>Built a Python pipeline that ingests job postings from Excel and JSON, generates a tailored DOCX resume per role with Groq (2–3s inference) and sends the application email.</li>
+          <li>Designed a prompt layer that extracts role keywords and a per-job focus angle, then reorders skills and rewrites bullets so each output is distinct.</li>
+          <li>Structured it as four single-responsibility services with retry and exponential backoff on LLM and email calls, plus per-job fault isolation so one failure never stops the batch.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>SKILLS</h2>
+      <dl>
+        <dt>Languages</dt>
+        <dd>JavaScript (ES6+), TypeScript, Python, Go, SQL, HTML, CSS</dd>
+        <dt>Backend</dt>
+        <dd>Node.js, Express, REST microservices, Kafka, JWT auth and role-based access, Joi validation</dd>
+        <dt>Frontend</dt>
+        <dd>React, Next.js, Redux Toolkit (RTK Query), Material UI, Tailwind CSS, Leaflet</dd>
+        <dt>Data</dt>
+        <dd>MongoDB (aggregation pipelines, indexing), PostgreSQL + PostGIS, Redis</dd>
+        <dt>Cloud and tools</dt>
+        <dd>AWS (EC2, S3, Lambda), Kubernetes, Docker, GitHub Actions, Temporal, Git, Postman</dd>
+        <dt>AI tools</dt>
+        <dd>Claude Code, Codex, GitHub Copilot, LLM APIs</dd>
+        <dt>Foundations</dt>
+        <dd>DSA (250+ problems), OOP, LLD / design patterns, system design</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>EDUCATION</h2>
+      <div class="entry">
+        <div class="row">
+          <div class="title">Scaler Academy <span class="dot">·</span> <span class="sub">Software and AI Engineering Program</span></div>
+          <div class="when">2023–2025</div>
+        </div>
+        <div class="context">Specialisation in Software Development &amp; Gen AI Fundamentals.</div>
+      </div>
+      <div class="entry">
+        <div class="row">
+          <div class="title">SRM University, Chennai <span class="dot">·</span> <span class="sub">B.Tech, Electronics &amp; Communication Engineering</span></div>
+          <div class="when">2019–2023</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>CONTACT</h2>
+      <dl>
+        <dt>Email</dt>
+        <dd><a href="mailto:guna281sekhar@gmail.com">guna281sekhar@gmail.com</a></dd>
+        <dt>Phone</dt>
+        <dd><a href="tel:+919542560328">+91 95425 60328</a></dd>
+        <dt>Profiles</dt>
+        <dd>
+          <a href="https://github.com/MADIREDDIGUNASEKHAR">GitHub</a><span class="sep">·</span
+          ><a href="https://www.linkedin.com/in/gunasekhar-madireddi-1743401b4/">LinkedIn</a><span class="sep">·</span
+          ><a href="https://gunasekhar-portfolio-iota.vercel.app/">Portfolio</a>
+        </dd>
+      </dl>
+    </section>
+  </body>
+</html>
